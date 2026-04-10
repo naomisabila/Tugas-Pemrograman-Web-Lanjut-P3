@@ -1,47 +1,39 @@
-// App.jsx
-import React, { useState } from 'react';
-import ToggleButton from './ToggleButton';
-import InfoCard from './InfoCard';
+import React, { useState, useEffect } from 'react';
+import InfoCard from './InfoCard'; 
 
 function App() {
-  // Implementasi state management
-  const [showCards, setShowCards] = useState(false);
+  const [dataService, setDataService] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  // Fungsi untuk mengubah state
-  const handleToggle = () => {
-    setShowCards(!showCards);
-  };
+  useEffect(() => {
+    fetch('http://localhost:5000/api/f1')
+      .then(response => response.json())
+      .then(data => {
+        setDataService(data);
+        setLoading(false);
+      })
+      .catch(error => {
+        console.error("Waduh, gagal ngambil data:", error);
+        setLoading(false);
+      });
+  }, []);
 
   return (
-    <div style={{ padding: '30px', fontFamily: 'Arial, sans-serif', textAlign: 'center' }}>
-      <h1>Dashboard Interaktif Sederhana</h1>
-      <p>Klik tombol di bawah ini untuk melihat interaksi antar komponen.</p>
+    <div style={{ padding: '30px', fontFamily: 'Arial', textAlign: 'center' }}>
+      <h1>🏎️ F1 Drivers Line-up Service</h1>
+      <p>Data pembalap di bawah ini ditarik langsung dari Backend Express.js</p>
       
-      {/* Komponen Button berinteraksi dengan state di App */}
-      <ToggleButton onToggle={handleToggle} isToggled={showCards} />
-
-      {/* Render kondisional berdasarkan state */}
-      {showCards && (
-        <div style={{ 
-          display: 'flex', 
-          justifyContent: 'center', 
-          gap: '20px', 
-          marginTop: '30px',
-          flexWrap: 'wrap'
-        }}>
-          {/* Komponen Card menggunakan Props */}
-          <InfoCard 
-            title="React JS" 
-            description="Library JavaScript populer untuk membangun antarmuka pengguna berbasis komponen." 
-          />
-          <InfoCard 
-            title="State Management" 
-            description="Pengelolaan data (state) seperti useState untuk membuat UI yang reaktif dan dinamis." 
-          />
-          <InfoCard 
-            title="Props" 
-            description="Mekanisme untuk mengirimkan data dari komponen induk ke komponen anak." 
-          />
+      {loading ? (
+        <p>Lagi manasin mesin... (Loading data)</p>
+      ) : (
+        <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', marginTop: '30px', flexWrap: 'wrap' }}>
+          {dataService.map((item) => (
+            <InfoCard 
+              key={item.id} 
+              title={item.nama} 
+              description={`${item.deskripsi} (Tim: ${item.tim})`} 
+            />
+          ))}
         </div>
       )}
     </div>
